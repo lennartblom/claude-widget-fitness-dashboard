@@ -78,7 +78,7 @@ On the Pi, enter the key without showing it:
 mkdir -p ~/.config/trainings-widget ~/.local/lib/trainings-widget ~/.config/systemd/user && umask 077 && read -rs k && printf %s "$k" > ~/.config/trainings-widget/intervals.key
 ```
 
-Copy the files from this repo to the Pi. The script finds the Pi through Tailscale and then starts a fetch. Use it for later changes too:
+Copy the files from this repo to the Pi. The script finds the Pi through Tailscale and then starts a fetch. Use it for later changes too. It expects the Pi to be called `raspberry` in your tailnet and SSH access with a key as `raspberry.local`. Change both names in the script if yours differ:
 
 ```bash
 ./pi/deploy.sh
@@ -105,6 +105,8 @@ systemctl --user list-timers trainings-widget.timer; journalctl --user -u traini
 ```
 
 ## Widget
+
+**Use it with Claude:** download `training-check-widget.zip` from the [latest release](https://github.com/lennartblom/fitness-dashboard/releases/latest) and follow [INSTALL.md](widget/INSTALL.md). It has a ready-made prompt that puts your own Pi address into the widget. Set up the Raspberry Pi first.
 
 `widget/widget.js` is the whole widget, and `widget/widget.json` holds its name and the allowed hosts. Replace the placeholder `raspberry.your-tailnet.ts.net` in both files with the address of your own Pi.
 

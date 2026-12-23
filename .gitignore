@@ -7,6 +7,7 @@ training.json
 widget/*
 !widget/widget.js
 !widget/widget.json
+!widget/INSTALL.md
 html/trainings-check.html
 
 __pycache__/
