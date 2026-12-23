@@ -1,8 +1,8 @@
 [Unit]
-Description=Trainingsdaten alle 30 Minuten holen
+Description=Trainingsdaten stündlich holen
 
 [Timer]
-OnCalendar=*:0/30
+OnCalendar=hourly
 RandomizedDelaySec=120
 Persistent=true
 

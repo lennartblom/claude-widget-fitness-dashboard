@@ -16,7 +16,7 @@ My endurance training on the iPhone Home Screen, without a cloud of my own. The 
 ```mermaid
 flowchart TD
     G["Garmin watch"] --> I["Intervals.icu<br/>TSS and heart rate zones"]
-    I -->|"every 30 min, API key"| S
+    I -->|"every hour, API key"| S
     subgraph P[" "]
         S["<b>Raspberry Pi</b><br/>trainings_widget.py<br/>summarizes"] --> J[("training.json")]
     end
