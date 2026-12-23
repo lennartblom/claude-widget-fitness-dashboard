@@ -1,0 +1,28 @@
+{
+ "skill": "60bf71a4.0b75e398",
+ "harness": "1.1",
+ "name": "Training Check",
+ "prompt": "iPhone widget for endurance training with high information density: one row per week with daily session icons, TSS columns, zone bar with an 80% mark, easy %, running distance and TSS. Shows the next rest week (3:1, 2:1 or off), running distance over a rolling 7 days against a limit, and fitness, fatigue and form. Strength is shown but not counted. Data comes from a Raspberry Pi in the tailnet.",
+ "look": {
+  "level": 3,
+  "style": "White log",
+  "idea": "Each training week as a row, rest and target",
+  "hero": "TSS this week over the training log",
+  "archetype": "chart",
+  "palette": "white, ink, one blue; amber for hard zones",
+  "type": "default, hero 34 bold"
+ },
+ "hosts": [
+  "raspberry.your-tailnet.ts.net"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+# API-Key, nie einchecken
+*.key
+.env
+
+# Echte Trainingsdaten und alles, was daraus gebaut wird
+training.json
+widget/*
+!widget/widget.js
+!widget/widget.json
+html/trainings-check.html
+
+__pycache__/
+.DS_Store

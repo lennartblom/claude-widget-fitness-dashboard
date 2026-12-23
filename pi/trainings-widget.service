@@ -1,0 +1,9 @@
+[Unit]
+Description=Trainingsdaten aus Intervals.icu holen
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/lib/trainings-widget/trainings_widget.py
+TimeoutStartSec=90
+UMask=0077
+NoNewPrivileges=true

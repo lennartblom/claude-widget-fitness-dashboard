@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trainings-Check</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#14202e;--mute:#58677a;--line:#dfe5ec;--soft:#f1f4f8;--bar:#8b9bb0;--now:#1f6fc4;
+--z1:#c9def5;--z2:#7fb2e8;--z3:#f2c14e;--z4:#f08a3c;--z5:#e06060}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1722;--ink:#edf2f8;--mute:#a3b1c2;--line:#28364a;--soft:#192434;--bar:#64768e;--now:#7fb2e8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:auto;padding:32px 20px 64px}
+h1{font-size:20px;margin:0}.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.demo{background:var(--z3);color:#14202e;border-radius:6px;padding:2px 10px;font-size:14px;font-weight:600}
+section{border-top:1px solid var(--line);margin-top:32px;padding-top:28px}
+h2{font-size:16px;font-weight:500;color:var(--mute);margin:0}.v{font-size:30px;line-height:1.2;font-weight:700;letter-spacing:-.02em;margin:4px 0 8px;text-wrap:balance}
+p{margin:0 0 20px;max-width:64ch}.small{font-size:14px;color:var(--mute)}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:16px 0}
+.ctl button{font:inherit;color:var(--ink);background:var(--soft);border:1px solid transparent;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+.ctl button[aria-pressed=true]{border-color:var(--now);font-weight:600}.ctl input{accent-color:var(--now);width:150px}
+:focus-visible{outline:2px solid var(--now);outline-offset:2px}
+.cal{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr)) minmax(120px,1.9fr);gap:4px 6px;align-items:center;font-size:14px}
+.cal .hd{color:var(--mute);text-align:center;font-size:13px}.day{height:40px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line)}
+.s{flex:1;min-width:0;border-radius:4px 4px 0 0;color:#14202e;font-size:12px;font-weight:700;text-align:center;overflow:hidden;line-height:18px}
+.res{padding-left:8px;line-height:1.25}.res b{display:block;font-weight:600}.res span{color:var(--mute);font-size:13px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:14px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars{display:flex;gap:6px;align-items:flex-end}.bars>div{flex:1;min-width:0;text-align:center;font-size:12px}
+.bars .b{border-radius:4px 4px 0 0;background:var(--bar);margin-top:2px}.bars .rec{background:var(--z1)}.bars .cur{background:var(--now)}
+.bars .plan{background:none;border:1.5px dashed var(--bar);border-bottom:0}.bars small{display:block;color:var(--mute);font-size:12px;border-top:1px solid var(--line);padding-top:4px}
+.mix{position:relative;padding-top:24px}.stack{display:flex;gap:2px;height:44px}.stack div{border-radius:3px}
+.mark{position:absolute;left:80%;top:0;bottom:-4px;border-left:2px dashed var(--ink);padding-left:6px;font-size:13px;line-height:18px}
+.zs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 28px;font-size:14px}.zs b{display:block;font-size:20px}.zs i{display:block;height:4px;border-radius:2px;margin-bottom:6px}
+h3{font-size:15px;margin:0 0 8px}.row{display:grid;grid-template-columns:52px 1fr 48px;gap:8px;align-items:center;font-size:14px;margin:4px 0}.row .stack{height:16px}
+.wk{position:relative}.wk:after{content:"";position:absolute;left:80%;top:-4px;bottom:-4px;border-left:2px dashed var(--ink)}
+@media(max-width:560px){.v{font-size:25px}.cal{grid-template-columns:40px repeat(7,minmax(0,1fr)) 96px;gap:4px 3px}.bars{gap:3px}.bars .old{display:none}.bars>div,.bars small{font-size:11px}.zs{gap:5px;font-size:12px}.zs b{font-size:17px}}
+</style></head><body><main>
+<div class="top"><h1>Trainings-Check</h1><span id="stamp" class="small"></span></div>
+<section><h2>Setze ich pro Woche 1–2 harte Reize?</h2><div class="v" id="v1"></div><p id="t1"></p><div class="cal" id="cal"></div>
+<div class="leg"><span><i style="background:var(--z2)"></i>locker</span><span><i style="background:var(--z3)"></i>T Tempo</span><span><i style="background:var(--z4)"></i>S Schwelle</span><span><i style="background:var(--z5)"></i>V VO2max</span><span class="small">Höhe = Load</span></div>
+<div class="ctl"><label for="thr">Hart ab</label><input id="thr" type="range" min="5" max="20" value="10"><output id="thrO"></output></div></section>
+<section><h2>Muss ich mal wieder Pause machen?</h2><div class="v" id="v2"></div><p id="t2"></p><div class="bars" id="bars"></div>
+<div class="leg"><span><i style="background:var(--bar)"></i>Belastung</span><span><i style="background:var(--z1)"></i>Pause</span><span><i style="background:var(--now)"></i>diese Woche bisher</span><span><i style="border:1.5px dashed var(--bar)"></i>Vorschlag</span></div>
+<div class="ctl" id="cyc"><span>Pause nach</span><button data-n="2">2 Wochen</button><button data-n="3">3 Wochen</button></div></section>
+<section><h2>Passt 80/20, oder brauche ich mehr Z2?</h2><div class="v" id="v3"></div><p id="t3"></p>
+<div class="ctl" id="win"><span>Zeitraum</span><button data-n="2">2 Wochen</button><button data-n="4">4 Wochen</button><button data-n="8">8 Wochen</button></div>
+<div class="ctl"><label><input id="com" type="checkbox" style="width:auto"> Alltagsfahrten mitzählen</label></div>
+<div class="mix"><div class="stack" id="mix"></div><div class="mark">Ziel 80 %</div></div><div class="zs" id="zs"></div><h3>Lockerer Anteil pro Woche</h3><div id="wk"></div></section>
+<section class="small"><p id="note"></p></section>
+</main><script>
+const DATA=/*DATA*/null, DAY=864e5, $=i=>document.getElementById(i), sum=a=>a.reduce((x,y)=>x+y,0), avg=a=>a.length?sum(a)/a.length:0, r=Math.round;
+const el=(c,t,st,ti)=>{const e=document.createElement('div');if(c)e.className=c;if(t!=null)e.textContent=t;if(st)e.style.cssText=st;if(ti)e.title=ti;return e};
+const ms=d=>Date.parse(d+'T00:00Z'), mon=t=>t-(new Date(t).getUTCDay()+6)%7*DAY;
+const kw=t=>{const th=t+3*DAY,y=Date.UTC(new Date(th).getUTCFullYear(),0,4);return 1+r((mon(th)-mon(y))/(7*DAY))};
+const today=ms(DATA.today), cur=mon(today); let thr=10,cyc=3,win=4,all=false;const zn=a=>all||!a.c;
+const COL={locker:'--z2',Tempo:'--z3',Schwelle:'--z4',VO2max:'--z5'}, dur=m=>m>=60?`${Math.floor(r(m)/60)} h ${String(r(m)%60).padStart(2,'0')}`:`${r(m)} min`;
+// Der Name hilft bei kurzen Intervallen, bei denen der Puls nicht hoch genug kommt
+const VO=/30\/15|r[oø]nnestad|vo2|hill|berg(sprint|interv)/i, IV=/interv|reps|\d\s*x\s*\(?\d|schwelle|threshold/i;
+function kind(a){const hi=a.z[3]+a.z[4],g=a.z[2]+hi,T=sum(a.z)||1,named=VO.test(a.n)||IV.test(a.n);
+  return hi>=(named?thr/2:thr)?(VO.test(a.n)||a.z[4]>a.z[3]?'VO2max':'Schwelle'):g>=2.5*thr&&g>=.25*T?'Tempo':'locker'}
+function weeks(){
+  const first=Math.min(cur,...DATA.acts.map(a=>mon(ms(a.d)))), ws=[];
+  for(let t=first;t<=cur;t+=7*DAY){const acts=DATA.acts.filter(a=>mon(ms(a.d))===t);
+    ws.push({t,acts,load:sum(acts.map(a=>a.l)),hard:acts.map(kind).filter(k=>k!=='locker'),z:[0,1,2,3,4].map(i=>sum(acts.filter(zn).map(a=>a.z[i])))})}
+  ws.forEach((w,i)=>{const b=ws.slice(0,i).filter(x=>!x.rec).slice(-3);w.now=w.t===cur;w.rec=!w.now&&b.length>1&&w.load<=(ws[i-1].rec?.6:.78)*avg(b.map(x=>x.load))});
+  return ws}
+const stack=(z,h)=>{const s=el('stack');z.forEach((m,i)=>{if(m>0)s.append(el('',null,`flex:${m} 0 0;background:var(--z${i+1})`,`Z${i+1}: ${dur(m)}`))});return s};
+const easy=z=>sum(z)?(z[0]+z[1])/sum(z):null;
+function draw(){
+  const ws=weeks(), done=ws.filter(w=>!w.now), now=ws.at(-1);
+  // 1 Reize
+  const judge=w=>w.rec?'Pausenwoche':w.hard.length===0?(w.now?'Noch kein Reiz':'Kein Fokus'):w.hard.length<=2?'Im Ziel':'Zu viel';
+  const last=done.filter(w=>!w.rec).slice(-4), ok=last.filter(w=>judge(w)==='Im Ziel').length, over=last.filter(w=>w.hard.length>2).length, none=last.filter(w=>!w.hard.length).length;
+  $('v1').textContent=!last.length?'Noch zu wenig Daten':ok===last.length?'Ja, das passt':ok/last.length>=.75?'Meistens ja':over>none?'Eher zu viel':none>over?'Zu oft ohne Fokus':'Meistens';
+  $('t1').textContent=last.length?`${ok} von ${last.length} Belastungswochen lagen im Ziel${over?`, ${over} darüber`:''}${none?`, ${none} ohne harten Reiz`:''}. Diese Woche bisher: ${now.hard.length} hart${now.hard.length?' ('+now.hard.join(', ')+')':''}.`:'';
+  const c=$('cal');c.replaceChildren(el('hd',''),...'Mo Di Mi Do Fr Sa So'.split(' ').map(d=>el('hd',d)),el(''));
+  const mx=Math.max(1,...DATA.acts.map(a=>a.l));
+  ws.slice(-8).reverse().forEach(w=>{c.append(el('small','KW '+kw(w.t)));
+    for(let d=0;d<7;d++){const cell=el('day');w.acts.filter(a=>ms(a.d)===w.t+d*DAY).forEach(a=>{const k=kind(a);cell.append(el('s',k==='locker'?'':k[0],`background:var(${COL[k]});height:${Math.max(18,38*a.l/mx)}px`,`${a.n}: ${dur(a.m)}, Load ${a.l}, ${k}`))});c.append(cell)}
+    const R=el('res'),b=document.createElement('b'),s=document.createElement('span'),f=[...new Set(w.hard)];b.textContent=judge(w);s.textContent=(w.now?'läuft noch, ':'')+(f.length?`${w.hard.length}× hart: ${f.join(', ')}`:'nur locker');R.append(b,s);c.append(R)});
+  $('thrO').textContent=`${thr} min in Z4–Z5 (oder ${r(2.5*thr)} min ab Z3)`;
+  // 2 Wellen
+  let n=0;for(let i=done.length-1;i>=0&&!done[i].rec;i--)n++;
+  const known=done.some(w=>w.rec), base=avg(done.filter(w=>!w.rec).slice(-3).map(w=>w.load)), plan=[];
+  for(let i=0,k=n;i<4;i++){if(k>=cyc){plan.push([.65*base,1]);k=0}else{k++;plan.push([(.97+.05*k)*base,0])}}
+  const since=known?`Seit der letzten Pausenwoche: ${n} Belastungswoche${n===1?'':'n'}.`:`In den letzten ${done.length} Wochen war keine Pausenwoche.`;
+  $('v2').textContent=done.length<3?'Noch zu wenig Daten':n>=cyc?'Ja, diese Woche rausnehmen':n===cyc-1?'Nächste Woche ist Pause dran':'Nein, weiter aufbauen';
+  $('t2').textContent=done.length<3?'':`${since} Vorschlag für diese Woche: rund ${r(plan[0][0]/5)*5} TSS, bisher sind es ${now.load}.`+(n>=cyc&&now.load>plan[0][0]?' Damit bist du schon über dem Pausenziel.':'');
+  const show=done.slice(-11), top=Math.max(1,...show.map(w=>w.load),now.load,...plan.map(p=>p[0])), B=$('bars');B.replaceChildren();
+  const bar=(v,cls,t,old)=>{const d=el(old?'old':'',r(v));d.append(el('b '+cls,null,`height:${r(170*v/top)}px`));const s=document.createElement('small');s.textContent=kw(t);d.append(s);B.append(d)};
+  show.forEach((w,i)=>bar(w.load,w.rec?'rec':'',w.t,i<show.length-6));bar(now.load,'cur',cur);plan.forEach((p,i)=>bar(p[0],'plan'+(p[1]?' rec':''),cur+i*7*DAY));
+  // 3 Verteilung
+  const inW=DATA.acts.filter(a=>zn(a)&&ms(a.d)>today-win*7*DAY), z=[0,1,2,3,4].map(i=>sum(inW.map(a=>a.z[i]))), T=sum(z), p=easy(z), H=T-z[0]-z[1];
+  if(p==null){$('v3').textContent='Noch keine Pulszonen';$('t3').textContent=''}else{
+    const extra=(4*H-z[0]-z[1])/win, pc=r(p*100);
+    $('v3').textContent=pc<77?`${pc}/${100-pc}: mehr locker laufen`:pc<=86?`${pc}/${100-pc}: passt`:`${pc}/${100-pc}: Platz für mehr Intensität`;
+    $('t3').textContent=(pc<77?`Für 80/20 fehlen dir etwa ${r(extra/5)*5} min in Z1–Z2 pro Woche. Alternativ ersetzt du einen Teil der harten Zeit.`:pc<=86?'Mehr Z2 brauchst du für das Verhältnis nicht.':'Der lockere Anteil ist hoch. Ein zusätzlicher Reiz ist drin, wenn du dich erholt fühlst.')
+      +(z[2]>z[3]+z[4]?' Auffällig: Du bist länger in Z3 als in Z4–Z5. Diese Zeit wäre in Z2 oder in klaren Intervallen besser aufgehoben.':'')+(z[0]>1.3*z[1]?' Ein großer Teil der lockeren Zeit ist Z1, davon darf etwas in Z2 wandern.':'')}
+  $('mix').replaceWith(Object.assign(stack(z),{id:'mix'}));
+  $('zs').replaceChildren(...z.map((m,i)=>{const d=el(),b=document.createElement('b');b.textContent=T?r(100*m/T)+' %':'–';d.append(el('',null,'').appendChild(document.createElement('i')),`Z${i+1}`,b,dur(m));d.firstChild.style.background=`var(--z${i+1})`;return d}));
+  $('wk').replaceChildren(...ws.slice(-8).reverse().filter(w=>sum(w.z)).map(w=>{const R=el('row'),k=el('wk');k.append(stack(w.z));R.append(el('small','KW '+kw(w.t)),k,el('',r(easy(w.z)*100)+' %'));return R}));
+  for(const [id,v] of [['cyc',cyc],['win',win]])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===v))}
+$('thr').oninput=e=>{thr=+e.target.value;draw()};
+$('com').onchange=e=>{all=e.target.checked;draw()};
+$('cyc').onclick=e=>{if(e.target.dataset.n){cyc=+e.target.dataset.n;draw()}};$('win').onclick=e=>{if(e.target.dataset.n){win=+e.target.dataset.n;draw()}};
+$('stamp').textContent=(DATA.demo?'Beispieldaten':'Stand '+new Date(today).toLocaleDateString('de-DE',{timeZone:'UTC'}));if(DATA.demo)$('stamp').className='demo';
+const S=DATA.skipped;$('note').textContent='Gezählt wird nur Ausdauertraining, Kraft und Spaziergänge sind draußen. Eine Pausenwoche liegt mindestens 22 % unter dem Schnitt der letzten drei Belastungswochen, direkt nach einer Pause mindestens 40 %. Bei Intervallen steigt der Puls verzögert, deshalb zählt dort auch der Name der Einheit und die halbe Zeit reicht. Alltagsfahrten sind markiertes Pendeln und Radfahrten unter 30 min: Sie zählen beim TSS, aber nicht bei den Zonen.'
+  +(S.strava?` ${S.strava} Strava-Einträge fehlen, weil die API sie nicht herausgibt.`:'')+(S.noZones?` ${S.noZones} Einheiten haben keine Pulszonen.`:'');
+draw();
+</script></body></html>
