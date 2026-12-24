@@ -1,0 +1,10 @@
+[Unit]
+Description=Trainingsdaten auf Anfrage, nur lokal erreichbar
+
+[Socket]
+ListenStream=127.0.0.1:8791
+Accept=yes
+MaxConnections=8
+
+[Install]
+WantedBy=sockets.target

@@ -16,14 +16,14 @@ My endurance training on the iPhone Home Screen, without a cloud of my own. The 
 ```mermaid
 flowchart TD
     G["Garmin watch"] --> I["Intervals.icu<br/>TSS and heart rate zones"]
-    I -->|"every hour, API key"| S
+    I -->|"on request, API key"| S
     subgraph P[" "]
         S["<b>Raspberry Pi</b><br/>trainings_widget.py<br/>summarizes"] --> J[("training.json")]
     end
     J -->|"Tailscale Serve,<br/>tailnet only"| W["iPhone widget<br/>Training Check"]
 ```
 
-The Pi fetches the last 20 weeks and writes a small file with daily and weekly values. It leaves out names, places and routes. The widget reads only this file, and the API key stays on the Pi.
+When the widget asks for data, the Pi fetches the last 20 weeks and turns them into a small file with daily and weekly values. Answers younger than 5 minutes are reused. It leaves out names, places and routes. The widget reads only this file, and the API key stays on the Pi.
 
 ### From session to icon
 
@@ -61,7 +61,7 @@ flowchart LR
 
 | Folder | Contents |
 |---|---|
-| `pi/` | Python script and systemd timer for the Raspberry Pi |
+| `pi/` | Python script and systemd socket for the Raspberry Pi |
 | `widget/` | Claude widget "Training Check" for iPhone and iPad |
 | `html/` | Standalone HTML page with calendar, load wave and 80/20 |
 | `docs/` | Image for this README |
@@ -78,30 +78,30 @@ On the Pi, enter the key without showing it:
 mkdir -p ~/.config/trainings-widget ~/.local/lib/trainings-widget ~/.config/systemd/user && umask 077 && read -rs k && printf %s "$k" > ~/.config/trainings-widget/intervals.key
 ```
 
-Copy the files from this repo to the Pi. The script finds the Pi through Tailscale and then starts a fetch. Use it for later changes too. It expects the Pi to be called `raspberry` in your tailnet and SSH access with a key as `raspberry.local`. Change both names in the script if yours differ:
+Copy the files from this repo to the Pi. The script finds the Pi through Tailscale, turns the service on and sends a test request. Use it for later changes too. It expects the Pi to be called `raspberry` in your tailnet and SSH access with a key as `raspberry.local`. Change both names in the script if yours differ:
 
 ```bash
 ./pi/deploy.sh
 ```
 
-The first time, enable the timer on the Pi:
+The first time, let the service run without a login on the Pi:
 
 ```bash
-loginctl enable-linger && systemctl --user daemon-reload && systemctl --user enable --now trainings-widget.timer && systemctl --user start trainings-widget.service
+loginctl enable-linger
 ```
 
-Share the file in the tailnet, without Funnel:
+Share it in the tailnet, without Funnel:
 
 ```bash
-sudo tailscale serve --bg --set-path /training.json ~/.local/share/trainings-widget/training.json
+sudo tailscale serve --bg --set-path /training.json http://127.0.0.1:8791
 ```
 
-If a fetch fails, the last good file stays in place.
+Nothing runs in between: systemd listens on `127.0.0.1:8791` and starts the script for each request. If Intervals.icu does not answer within 7 seconds, you get the last good data.
 
 Check that everything is running:
 
 ```bash
-systemctl --user list-timers trainings-widget.timer; journalctl --user -u trainings-widget.service -n 20
+systemctl --user status trainings-widget.socket --no-pager; curl -s http://127.0.0.1:8791/ | head -c 200
 ```
 
 ## Widget

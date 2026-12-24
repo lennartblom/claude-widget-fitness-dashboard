@@ -2,11 +2,13 @@
 """Holt Ausdauereinheiten aus Intervals.icu und schreibt training.json: Wochen- und Tageswerte (Load, Art), keine Namen, Orte oder Strecken.
 
 Die Regeln entsprechen template.html. Schlägt der Abruf fehl, bleibt die letzte gute Datei stehen.
+Mit --serve beantwortet es genau eine HTTP-Anfrage über stdin/stdout, gestartet von trainings-widget.socket.
 """
-import base64, datetime as dt, json, math, os, pathlib, re, sys, tempfile, urllib.request
+import base64, datetime as dt, fcntl, json, math, os, pathlib, re, signal, sys, tempfile, time, urllib.request
 
 KEY = pathlib.Path.home() / ".config/trainings-widget/intervals.key"
 OUT = pathlib.Path.home() / ".local/share/trainings-widget/training.json"
+CACHE_SECONDS, FETCH_SECONDS = 300, 7  # das Widget wartet höchstens 10 s
 WEEKS, HARD_MIN, CYCLE, WINDOW_DAYS = 20, 10, 3, 28
 ENDURANCE = re.compile(r"Run|Ride|Swim|Rowing|Canoe|Kayak|NordicSki|BackcountrySki|SkiErg|VirtualSki|RollerSki|Elliptical", re.I)
 STRENGTH = re.compile(r"WeightTraining|Crossfit", re.I)
@@ -143,18 +145,63 @@ def summarize(raw, now):
                       "shift": max(0, round((.8 * total - z[0] - z[1]) / (WINDOW_DAYS / 7)))}}
 
 
-def main():
+def refresh():
     now = dt.datetime.now().astimezone()
     oldest = now.date() - dt.timedelta(weeks=WEEKS, days=now.weekday())
-    try:
-        data = summarize(fetch(oldest, now.date()), now)
-    except Exception as e:
-        sys.exit(f"Abruf fehlgeschlagen, alte Datei bleibt: {type(e).__name__}: {e}")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+    data = summarize(fetch(oldest, now.date()), now)
     fd, tmp = tempfile.mkstemp(dir=OUT.parent, prefix=".training-")
     with os.fdopen(fd, "w") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp, OUT)  # atomar, das Widget liest nie eine halbe Datei
+    os.replace(tmp, OUT)  # atomar, niemand liest eine halbe Datei
+
+
+def too_slow(*_):
+    raise TimeoutError("Zeitlimit erreicht")
+
+
+def current():
+    """Gespeicherte Antwort, wenn sie jung genug ist, sonst neu holen. Bei Fehlern der letzte gute Stand."""
+    with open(OUT.parent / ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # gleichzeitige Anfragen lösen nur einen Abruf aus
+        if not OUT.exists() or not 0 <= time.time() - OUT.stat().st_mtime < CACHE_SECONDS:
+            signal.signal(signal.SIGALRM, too_slow)
+            signal.alarm(FETCH_SECONDS)
+            try:
+                refresh()
+                print("neu geholt", file=sys.stderr)
+            except Exception as e:
+                print(f"Abruf fehlgeschlagen, alter Stand: {type(e).__name__}: {e}", file=sys.stderr)
+            finally:
+                signal.alarm(0)
+        return OUT.read_bytes() if OUT.exists() else None
+
+
+def serve():
+    signal.signal(signal.SIGALRM, too_slow)
+    signal.alarm(5)
+    method = sys.stdin.buffer.readline(4096).split(b" ")[0]
+    while sys.stdin.buffer.readline(8192).strip():
+        pass
+    signal.alarm(0)
+    if method in (b"GET", b"HEAD"):
+        body = current()
+        status = "200 OK" if body else "503 Service Unavailable"
+    else:
+        body, status = None, "405 Method Not Allowed"
+    body = body or b'{"error":"no data"}'
+    head = f"HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {len(body)}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
+    sys.stdout.buffer.write(head.encode() + (b"" if method == b"HEAD" else body))
+    sys.stdout.buffer.flush()
+
+
+def main():
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    if "--serve" in sys.argv:
+        return serve()
+    try:
+        refresh()
+    except Exception as e:
+        sys.exit(f"Abruf fehlgeschlagen, alte Datei bleibt: {type(e).__name__}: {e}")
     print(f"{OUT.name}: {OUT.stat().st_size} Bytes")
 
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=Trainingsdaten für eine Anfrage
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/lib/trainings-widget/trainings_widget.py --serve
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=30
+UMask=0077
+NoNewPrivileges=true
