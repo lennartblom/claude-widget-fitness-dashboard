@@ -3,9 +3,13 @@ const URL_JSON = "https://raspberry.your-tailnet.ts.net/training.json";
 const P = (light, dark) => ({ light, dark });
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const GROUND = P("#FFFFFF", "#10161F"), INK = P("#14202E", "#EDF2F8"), GRAY = P("#14202EB3", "#EDF2F8B3"), BLUE = P("#1F6FC4", "#6FB1F2");
-const SOFT = P("#14202E24", "#EDF2F82E"), LOAD = P("#7C8A9B", "#8090A3"), REST = P("#A9CDF0", "#35597F");
-const ZONES = [P("#A9CDF0", "#3F6C9B"), BLUE, P("#EFC069", "#E3B75F"), P("#E08A2E", "#E8923A"), P("#C4483A", "#E0685A")];
-const root = { containerBackground: { linear: [GROUND, GROUND] }, tint: BLUE, color: INK, lineGap: 3, padding: 4, spacing: 0, align: "leading", ...FULL };
+const SOFT = P("#14202E24", "#EDF2F82E"), LOAD = P("#14202E99", "#EDF2F88C"), REST = P("#1F6FC459", "#6FB1F266");
+// Die Deckkraft trägt die Bedeutung mit: auf einem durchsichtigen Homescreen nimmt iOS alle Farben weg
+const ZONES = [P("#1F6FC459", "#6FB1F266"), BLUE, P("#E5A52E99", "#E9BC5E99"), P("#E08A2ECC", "#E8923ACC"), P("#C4483A", "#E0685A")];
+const root = { containerBackground: { linear: [P("#B9D6F5", "#1C3552"), P("#D5E5F7", "#121E2F"), P("#E8EFF8", "#0C131E")], from: "topLeading", to: "bottomTrailing" }, tint: BLUE, color: INK, lineGap: 3, padding: 4, spacing: 0, align: "leading", ...FULL };
+// Glasflächen: der Inhalt bleibt 20 Punkt vom Rand, die Fläche steht 8 davor
+const glassRoot = { ...root, fullBleed: true, padding: 8, spacing: 8 };
+const glass = (W, vertical, ...parts) => VStack({ align: "leading", spacing: 0, width: W + 24, padding: { horizontal: 12, vertical }, background: P("#FFFFFF80", "#FFFFFF12"), cornerRadius: "concentric", border: { color: P("#FFFFFFD9", "#FFFFFF24"), width: 1 } }, ...parts);
 const t = (s, font, weight = "regular", o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
 const second = (s, font = 15, o = {}) => t(s, font, "regular", { color: GRAY, ...o });
 const gap = () => Spacer({ minLength: 4 });
@@ -39,7 +43,7 @@ const refresh = () => Button({ action: "refresh" }, Icon("arrow-clockwise", { la
 const wave = (d, past, ahead, w, h) => {
   const cols = [...d.weeks.slice(-past), { ...d.week, now: true }, ...(d.plan ?? []).slice(1, 1 + ahead).map(p => ({ ...p, plan: true }))];
   const target = d.plan?.[0]?.load ?? 0, top = Math.max(1, target, ...cols.map(c => c.load)), step = w / cols.length, bw = Math.min(16, step - 5), bh = h - 20;
-  const shape = (v, fill, o = {}) => RoundedRectangle({ radius: 3, fill, width: bw, height: Math.max(3, bh * v / top), ...o });
+  const shape = (v, fill, o = {}) => RoundedRectangle({ radius: 5, fill, width: bw, height: Math.max(3, bh * v / top), ...o });
   return HStack({ spacing: 0, align: "bottom", width: w, height: h }, cols.map(c => VStack({ spacing: 4, width: step, height: h },
     ZStack({ align: "bottom", frameAlign: "bottom", width: bw, height: bh, privacy: true, label: "Week " + c.kw + ", " + c.load + " TSS" + (c.rest ? ", rest" : "") + (c.plan ? ", suggested" : "") },
       c.now ? [shape(Math.max(target, c.load), SOFT), shape(c.load, BLUE, { accentable: true })] : shape(c.load, c.rest ? REST : c.plan ? SOFT : LOAD)),
@@ -49,7 +53,7 @@ const wave = (d, past, ahead, w, h) => {
 // Kraft = Hantel (Umriss, ab 5 t bewegtem Gewicht gefüllt)
 const GYM = P("#7650B0", "#B79AEA");
 // Ein Tag: Icon der härtesten Einheit (locker = Feder, ab 40 TSS gefüllt), dahinter eine blasse Säule über das ganze Feld, Höhe = TSS des Tages (voll = 100). Zu schmal für Icons: farbige Säulen
-const PALE = [P("#CFE3F7", "#1D3349"), P("#F8E3B8", "#3A3322"), P("#F6D5B0", "#422E1C"), P("#F5CBC5", "#472827")];
+const PALE = [P("#1F6FC42E", "#6FB1F22E"), P("#E5A52E47", "#E9C16333"), P("#E0781E47", "#F09A4A38"), P("#D9483A40", "#F07F703D")];
 const KIND = [P("#8DBBE8", "#4A7DB0"), ZONES[2], ZONES[3], P("#D9604F", "#E87A6B")];
 const ART = ["Easy", "Tempo", "Threshold", "VO2max"], ICON = ["feather", "speedometer", "lightning", "fire"];
 const SIGN = [P("#3F83C6", "#7FB5EA"), P("#9A6A08", "#E9C163"), P("#C25F0A", "#F09A4A"), P("#C4372A", "#F07F70")];
@@ -60,7 +64,7 @@ const BIKE = [["O", 2, 4.7, 1.6], ["O", 7, 4.7, 1.6], ["M", 2, 4.7], ["L", 3.4, 
 const days = (w, W, H, gap = 2) => {
   const cw = (W - 6 * gap) / 7, icons = cw >= 16, paths = [[], [], [], []], floor = [], lift = [], marks = [], tiny = [];
   const draw = (figure, x) => figure.forEach(([c, a, b, r]) => { const px = v => (x + v) / W, py = v => (H - 7.5 + v) / H; c === "O" ? tiny.push(["M", px(a + r), py(b)], ["A", px(a), py(b), r / Math.min(W, H), 0, 360]) : tiny.push([c, px(a), py(b)]); });
-  const rect = (to, x, from, high, wide = cw) => to.push(["M", x / W, 1 - from / H], ["L", x / W, 1 - (from + high) / H], ["L", (x + wide) / W, 1 - (from + high) / H], ["L", (x + wide) / W, 1 - from / H], ["Z"]);
+  const rect = (to, x, from, high, wide = cw) => { const r = Math.min(3.5, high / 2, wide / 2), p = (a, b) => [(x + a) / W, 1 - (from + b) / H]; to.push(["M", ...p(0, r)], ["L", ...p(0, high - r)], ["Q", ...p(0, high), ...p(r, high)], ["L", ...p(wide - r, high)], ["Q", ...p(wide, high), ...p(wide, high - r)], ["L", ...p(wide, r)], ["Q", ...p(wide, 0), ...p(wide - r, 0)], ["L", ...p(r, 0)], ["Q", ...p(0, 0), ...p(0, r)], ["Z"]); };
   w.days.forEach((day, i) => { const x = i * (cw + gap), top = Math.max(0, ...day.map(a => a[1])), gym = w.gym?.[i] > 0, sum = day.reduce((a, b) => a + b[0], 0); let at = 0;
     if (icons) {
       const mark = (name, color, full) => marks.push(sign(name, color, { font: 15, ...(full ? {} : { style: "regular" }), width: 19, height: 18, offset: { x: x + (cw - 19) / 2, y: 0 } }));
@@ -83,7 +87,7 @@ const legend = () => HStack({ spacing: 0, maxWidth: "infinity" }, [["barbell", G
 const zoneBar = (w, W, H) => {
   const m = w.zones, all = m.reduce((a, b) => a + b, 0), used = m.filter(v => v > 0).length, room = W - Math.max(0, used - 1);
   return ZStack({ align: "leading", width: W, height: H + 4, privacy: true, label: all ? "Zones 1 to 5: " + m.map(v => Math.round(100 * v / all) + " %").join(", ") : "No zones" },
-    all ? HStack({ spacing: 1, width: W, height: H }, m.map((v, i) => v > 0 ? Rectangle({ fill: ZONES[i], width: room * v / all, height: H }) : null)) : Rectangle({ fill: SOFT, width: W, height: H }),
+    all ? HStack({ spacing: 1, width: W, height: H, clip: "capsule" }, m.map((v, i) => v > 0 ? Rectangle({ fill: ZONES[i], width: room * v / all, height: H }) : null)) : Capsule({ fill: SOFT, width: W, height: H }),
     Rectangle({ fill: INK, width: 2, height: H + 4, offset: { x: W * 0.8 - 1, y: 0 } }));
 };
 // 80/20: grün ab 80 % locker, gelb ab 70 %, darunter rot
@@ -102,6 +106,7 @@ const book = (d, n, W, H, full) => {
       full ? t(w.load, 13, w.rest ? "regular" : "semibold", { width: tail, frameAlign: "trailing", color: w.now ? BLUE : w.rest ? GRAY : INK, privacy: true }) : null)));
 };
 // Wie bei TrainingPeaks: Fitness (42 Tage, Fläche) und Ermüdung (7 Tage) auf einer Skala oben, Form (Fitness minus Ermüdung) mit eigener Skala und Nulllinie unten, 8 Wochen
+const AREA = { linear: [P("#1F6FC44D", "#6FB1F24D"), P("#1F6FC40A", "#6FB1F20A")], from: "top", to: "bottom" };
 const PINK = P("#D6249F", "#FF6FCB"), FORM = ZONES[3];
 const formChart = (d, W, H) => {
   const { fit, tired } = d.form, form = fit.map((v, i) => v - tired[i]), n = fit.length - 1;
@@ -110,7 +115,7 @@ const formChart = (d, W, H) => {
   const line = (a, to, stroke, lineWidth) => Path({ d: pts(a, to), stroke, lineWidth, lineCap: "round", width: W, height: H });
   const key = (color, s) => HStack({ spacing: 4 }, RoundedRectangle({ radius: 1, fill: color, width: 8, height: 3 }), second(s, 13, { privacy: true }));
   return VStack({ align: "leading", spacing: 6, width: W }, HStack({ spacing: 8, width: W }, W > 325 ? t("8 weeks", 15, "semibold", { maxWidth: "infinity", frameAlign: "leading" }) : null, key(BLUE, "Fitness " + Math.round(fit[n])), W > 325 ? null : Spacer({ minLength: 0 }), key(PINK, "Fatigue " + Math.round(tired[n])), W > 325 ? null : Spacer({ minLength: 0 }), key(FORM, "Form " + facts(d).form)),
-    ZStack({ width: W, height: H, privacy: true, label: "Fitness, fatigue and form, 8 weeks" }, Path({ d: [...pts(fit, y), ["L", 1, 1], ["L", 0, 1], ["Z"]], fill: SOFT, width: W, height: H }),
+    ZStack({ width: W, height: H, privacy: true, label: "Fitness, fatigue and form, 8 weeks" }, Path({ d: [...pts(fit, y), ["L", 1, 1], ["L", 0, 1], ["Z"]], fill: AREA, width: W, height: H }),
       Path({ d: [["M", 0, yf(0)], ["L", 1, yf(0)]], stroke: GRAY, lineWidth: 1, dash: [4, 3], width: W, height: H }),
       line(tired, y, PINK, 1.5), line(form, yf, FORM, 2), line(fit, y, BLUE, 2.5)));
 };
@@ -128,7 +133,15 @@ const runRow = (d, W) => { const r = run(d), top = Math.max(r.now, r.max, 1) * 1
 const runChart = (d, W, H) => { const r = run(d), { km7, limit } = d.run, top = Math.max(1, ...km7, ...limit) * 1.05, n = km7.length - 1, pts = a => a.map((v, i) => [i ? "L" : "M", i / n, 1 - v / top]);
   const over = km7.flatMap((v, i) => i && v > limit[i] ? [["M", (i - 1) / n, 1 - km7[i - 1] / top], ["L", i / n, 1 - v / top]] : []);
   return VStack({ align: "leading", spacing: 6, width: W }, HStack({ spacing: 6, width: W }, HStack({ spacing: 4, maxWidth: "infinity", frameAlign: "leading" }, sign("sneaker-move", r.over ? WARN : BLUE), t("Run, 8 weeks", 15, "semibold")), t("7 days " + r.now + " km", 13, "semibold", { color: r.over ? WARN : INK, privacy: true }), Path({ d: [["M", 0, 0.5], ["L", 1, 0.5]], stroke: GRAY, lineWidth: 1.5, dash: [4, 3], width: 18, height: 4 }), second("max " + r.max, 13, { privacy: true })),
-    ZStack({ width: W, height: H, privacy: true, label: "Run km in 7 days against the limit, 8 weeks" }, Path({ d: [...pts(km7), ["L", 1, 1], ["L", 0, 1], ["Z"]], fill: SOFT, width: W, height: H }), Path({ d: pts(limit), stroke: GRAY, lineWidth: 1.5, dash: [4, 3], width: W, height: H }), Path({ d: pts(km7), stroke: BLUE, lineWidth: 2, lineCap: "round", width: W, height: H }), over.length ? Path({ d: over, stroke: WARN, lineWidth: 2.5, lineCap: "round", width: W, height: H }) : null)); };
+    ZStack({ width: W, height: H, privacy: true, label: "Run km in 7 days against the limit, 8 weeks" }, Path({ d: [...pts(km7), ["L", 1, 1], ["L", 0, 1], ["Z"]], fill: AREA, width: W, height: H }), Path({ d: pts(limit), stroke: GRAY, lineWidth: 1.5, dash: [4, 3], width: W, height: H }), Path({ d: pts(km7), stroke: BLUE, lineWidth: 2, lineCap: "round", width: W, height: H }), over.length ? Path({ d: over, stroke: WARN, lineWidth: 2.5, lineCap: "round", width: W, height: H }) : null)); };
+
+// Garmin-Schriftzug mit Dreieck (Marke von Garmin, nur als Quellenangabe). Daneben die Uhrzeit des letzten Abrufs, an anderen Tagen mit Wochentag
+const WORDMARK = [["M",0.272,0.504],["L",0.262,0.482],["L",0.254,0.482],["L",0.244,0.504],["L",0.181,0.962],["L",0.185,0.983],["L",0.2,0.983],["L",0.21,0.963],["L",0.215,0.922],["L",0.223,0.912],["L",0.291,0.912],["L",0.298,0.922],["L",0.304,0.961],["L",0.314,0.983],["L",0.335,0.983],["L",0.34,0.963],["C",0.338,0.953,0.272,0.504,0.272,0.504],["Z"],["M",0.233,0.841],["L",0.229,0.818],["L",0.253,0.633],["L",0.259,0.633],["L",0.283,0.818],["L",0.279,0.841],["L",0.233,0.841],["Z"],["M",0.759,0.507],["L",0.759,0.962],["L",0.766,0.983],["L",0.783,0.983],["L",0.79,0.961],["L",0.79,0.506],["L",0.784,0.482],["L",0.766,0.482],["L",0.759,0.507],["Z"],["M",0.471,0.792],["L",0.473,0.765],["C",0.473,0.765,0.488,0.749,0.495,0.727],["C",0.503,0.705,0.506,0.672,0.506,0.63],["L",0.502,0.561],["L",0.49,0.515],["L",0.472,0.489],["L",0.455,0.482],["L",0.441,0.481],["L",0.369,0.481],["L",0.362,0.506],["L",0.362,0.96],["L",0.369,0.982],["L",0.386,0.982],["L",0.393,0.96],["L",0.393,0.779],["L",0.425,0.778],["L",0.437,0.799],["L",0.47,0.962],["L",0.48,0.982],["L",0.502,0.982],["L",0.505,0.963],["C",0.504,0.957,0.471,0.792,0.471,0.792],["Z"],["M",0.457,0.7],["L",0.448,0.704],["L",0.434,0.705],["L",0.401,0.705],["L",0.393,0.68],["L",0.393,0.588],["L",0.401,0.563],["L",0.434,0.563],["L",0.448,0.564],["L",0.457,0.568],["L",0.468,0.583],["L",0.473,0.606],["L",0.473,0.662],["L",0.468,0.685],["L",0.457,0.7],["Z"],["M",0.97,0.482],["L",0.963,0.504],["L",0.963,0.794],["L",0.958,0.802],["L",0.875,0.5],["L",0.863,0.482],["L",0.847,0.482],["L",0.84,0.5],["L",0.84,0.965],["L",0.846,0.983],["L",0.862,0.983],["L",0.869,0.963],["L",0.869,0.657],["L",0.874,0.65],["L",0.961,0.966],["L",0.973,0.983],["L",0.985,0.983],["L",0.992,0.959],["L",0.992,0.506],["L",0.985,0.482],["L",0.97,0.482],["Z"],["M",0.63,0.765],["L",0.623,0.765],["L",0.582,0.504],["L",0.572,0.482],["L",0.549,0.482],["L",0.542,0.506],["L",0.542,0.96],["L",0.549,0.983],["L",0.563,0.983],["L",0.57,0.961],["C",0.57,0.955,0.57,0.631,0.57,0.631],["C",0.57,0.631,0.621,0.961,0.621,0.961],["L",0.629,0.961],["C",0.629,0.961,0.681,0.632,0.681,0.632],["C",0.681,0.632,0.681,0.952,0.681,0.961],["L",0.688,0.983],["L",0.704,0.983],["L",0.711,0.958],["L",0.711,0.506],["L",0.704,0.481],["L",0.682,0.481],["L",0.672,0.503],["L",0.63,0.765],["Z"],["M",0.0,0.732],["C",0.0,0.977,0.072,0.989,0.086,0.989],["C",0.134,0.989,0.154,0.944,0.155,0.942],["L",0.162,0.902],["L",0.162,0.733],["L",0.153,0.705],["L",0.094,0.705],["L",0.086,0.733],["L",0.086,0.75],["L",0.094,0.779],["L",0.128,0.779],["L",0.134,0.8],["L",0.134,0.879],["C",0.127,0.889,0.096,0.92,0.071,0.899],["C",0.035,0.869,0.032,0.765,0.032,0.733],["C",0.032,0.707,0.034,0.575,0.079,0.562],["C",0.115,0.551,0.139,0.602,0.139,0.603],["L",0.15,0.589],["L",0.155,0.558],["L",0.151,0.52],["C",0.151,0.52,0.126,0.472,0.086,0.472],["C",0.002,0.472,0.0,0.705,0.0,0.732],["Z"]], DELTA = [["M",0.962,0.356],["L",0.868,0.356],["L",0.86,0.34],["L",0.86,0.307],["L",0.907,0.023],["L",0.915,0.007],["L",0.923,0.023],["L",0.971,0.307],["L",0.971,0.34],["L",0.962,0.356],["Z"]];
+const garmin = () => ZStack({ align: "topLeading", width: 50, height: 14, label: "Garmin" }, Path({ d: WORDMARK, fill: INK, width: 50, height: 14 }), Path({ d: DELTA, fill: P("#0076BE", "#3DA9EA"), width: 50, height: 14 }));
+const source = (ctx, d, o) => {
+  const lang = ctx.units?.hours === 12 ? "en-US" : "en-GB", form = (at, x) => new Intl.DateTimeFormat(lang, { timeZone: ctx.timeZone, ...x }).format(at), day = at => form(at, { dateStyle: "short" });
+  return HStack({ spacing: 6, align: "bottom", height: 16, ...o }, garmin(), second((day(d.updated) === day(ctx.now) ? "" : form(d.updated, { weekday: "short" }) + " ") + form(d.updated, { timeStyle: "short" }), 13, { height: 16 }));
+};
 
 const empty = ctx => {
   const small = ctx.family === "small", icon = Icon("person-simple-run", { font: 48, style: "duotone", color: INK, fill: REST, label: "Training" });
@@ -157,15 +170,13 @@ widget = {
     if (f === "small") return VStack(root, hero(x), gap(), days(d.week, W, 24, 1), gap(), fact("moon", BLUE, x.short, 13));
     if (f === "medium") return HStack({ ...root, spacing: 12, align: "top" },
       VStack({ align: "leading", spacing: 0, width: 104, maxHeight: "infinity" }, hero(x), gap(), meter(x.load, x.target, 104, 6), gap(), VStack({ align: "leading", spacing: 4 }, fact("moon", BLUE, x.short, 13), fact("sneaker-move", run(d).over ? WARN : BLUE, run(d).now + " km/7 d", 13, { color: run(d).over ? WARN : INK }))),
-      VStack({ align: "leading", spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, HStack({ spacing: 0, align: "top", maxWidth: "infinity", height: 32 }, second("Last 4 weeks, easy %", 13, { maxWidth: "infinity", frameAlign: "leading" }), refresh()), gap(), book(d, 4, W - 116, 21, false)));
-    // Alte Daten: der Pi hat seit über einer Stunde nichts Neues geliefert
-    const old = ctx.now - d.updated > 5400000 ? Text({ date: d.updated, style: "relative" }, { font: 13, color: GRAY, lineLimit: 1, fixedSize: true }) : null;
-    const top = (past, ahead, w, h, button) => HStack({ spacing: 0, align: "top", maxWidth: "infinity" }, heroRest(x, d), Spacer({ minLength: 4 }), wave(d, past, ahead, w, h), button);
-    if (f === "extraWide") return HStack({ ...root, spacing: 32, align: "top" },
-      VStack({ align: "leading", spacing: 0, width: W, maxHeight: "infinity" }, top(7, 3, 214, 100, null), gap(), factRow(x), gap(), runChart(d, W, 48), gap(), formChart(d, W, 58)),
-      VStack({ align: "leading", spacing: 0, width: W, maxHeight: "infinity" }, HStack({ spacing: 0, align: "top", maxWidth: "infinity" }, t("Training log", 15, "semibold", { maxWidth: "infinity", frameAlign: "leading" }), old, refresh()), gap(), book(d, 9, W, 26, true), gap(), legend()));
-    if (f === "large") return VStack(root, top(4, 3, 148, 75, refresh()), gap(), factRow(x), gap(), runRow(d, W), gap(), book(d, 6, W, 24, true), gap(), legend());
-    return VStack(root, top(4, 3, 148, 75, refresh()), gap(), factRow(x), gap(), book(d, 7, W, 24, true), gap(), legend(), gap(), runChart(d, W, 48), gap(), formChart(d, W, 58));
+      VStack({ align: "leading", spacing: 0, maxWidth: "infinity", maxHeight: "infinity" }, HStack({ spacing: 0, align: "top", maxWidth: "infinity", height: 32 }, VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, second("Last 4 weeks, easy %", 13, { height: 16 }), source(ctx, d)), refresh()), gap(), book(d, 4, W - 116, 21, false)));
+    const top = (past, ahead, w, h, button) => HStack({ spacing: 0, align: "top", maxWidth: "infinity" }, heroRest(x, d), Spacer({ minLength: 4 }), button ? VStack({ align: "trailing", spacing: 2, width: w }, source(ctx, d), wave(d, past, ahead, w, h - 18)) : wave(d, past, ahead, w, h), button);
+    if (f === "extraWide") return HStack({ ...glassRoot, align: "top" },
+      glass(W, 9, top(7, 3, 214, 92, null), gap(), factRow(x), gap(), runChart(d, W, 46), gap(), formChart(d, W, 56)),
+      glass(W, 9, HStack({ spacing: 0, align: "top", maxWidth: "infinity" }, t("Training log", 15, "semibold", { maxWidth: "infinity", frameAlign: "leading" }), source(ctx, d, { height: 18 }), refresh()), gap(), book(d, 9, W, 25, true), gap(), legend()));
+    if (f === "large") return VStack({ ...glassRoot, spacing: 6 }, glass(W, 6, top(4, 3, 148, 75, refresh()), gap(), factRow(x), gap(), runRow(d, W)), glass(W, 6, book(d, 6, W, 22, true), gap(), legend()));
+    return VStack(glassRoot, glass(W, 9, top(4, 3, 148, 75, refresh()), gap(), factRow(x)), glass(W, 9, book(d, 7, W, 24, true), gap(), legend()), glass(W, 9, runChart(d, W, 42), gap(), formChart(d, W, 52)));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
