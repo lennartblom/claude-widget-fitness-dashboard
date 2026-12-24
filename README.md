@@ -1,4 +1,4 @@
-# fitness-dashboard
+# claude-widget-fitness-dashboard
 
 My endurance training on the iPhone Home Screen, without a cloud of my own. The widget answers four questions:
 
@@ -110,7 +110,7 @@ systemctl --user status trainings-widget.socket --no-pager; curl -s http://127.0
 
 ## Widget
 
-**Use it with Claude:** download `training-check-widget.zip` from the [latest release](https://github.com/lennartblom/fitness-dashboard/releases/latest) and follow [INSTALL.md](widget/INSTALL.md). It has a ready-made prompt that puts your own Pi address into the widget. Set up the Raspberry Pi first.
+**Use it with Claude:** download `training-check-widget.zip` from the [latest release](https://github.com/lennartblom/claude-widget-fitness-dashboard/releases/latest) and follow [INSTALL.md](widget/INSTALL.md). It has a ready-made prompt that puts your own Pi address into the widget. Set up the Raspberry Pi first.
 
 `widget/widget.js` is the whole widget, and `widget/widget.json` holds its name and the allowed hosts. Replace the placeholder `raspberry.your-tailnet.ts.net` in both files with the address of your own Pi.
 
