@@ -3,7 +3,7 @@
 You need:
 
 - the newest Claude app on an iPhone or iPad with iOS 26.4 or later
-- your own `training.json`, served by your Raspberry Pi through Tailscale (see the README of the repo)
+- your own Raspberry Pi, set up to answer at `/training.json` through Tailscale (see the README of the repo)
 - Tailscale turned on on the iPhone
 
 Steps:

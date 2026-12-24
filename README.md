@@ -15,15 +15,19 @@ My endurance training on the iPhone Home Screen, without a cloud of my own. The 
 
 ```mermaid
 flowchart TD
-    G["Garmin watch"] --> I["Intervals.icu<br/>TSS and heart rate zones"]
-    I -->|"on request, API key"| S
+    W["iPhone widget<br/>asks for data"] -->|"Tailscale Serve,<br/>tailnet only"| S
     subgraph P[" "]
-        S["<b>Raspberry Pi</b><br/>trainings_widget.py<br/>summarizes"] --> J[("training.json")]
+        S["<b>Raspberry Pi</b><br/>trainings_widget.py"] --> C{"Saved answer younger<br/>than 5 min?"}
+        N["Summarize 20 weeks"] --> J[("training.json<br/>saved answer")]
+        C -->|yes| J
     end
-    J -->|"Tailscale Serve,<br/>tailnet only"| W["iPhone widget<br/>Training Check"]
+    G["Garmin watch"] -->|"after each session"| I["Intervals.icu<br/>TSS and heart rate zones"]
+    C -->|"no: fetch with API key"| I
+    I --> N
+    J --> R["iPhone widget<br/>shows Training Check"]
 ```
 
-When the widget asks for data, the Pi fetches the last 20 weeks and turns them into a small file with daily and weekly values. Answers younger than 5 minutes are reused. It leaves out names, places and routes. The widget reads only this file, and the API key stays on the Pi.
+The Pi works only when the widget asks. It fetches the last 20 weeks and turns them into a small answer with daily and weekly values, without names, places or routes. It saves that answer as `training.json` and reuses it for 5 minutes, or as a fallback if Intervals.icu does not respond. The widget sees only this answer, and the API key stays on the Pi.
 
 ### From session to icon
 
@@ -96,7 +100,7 @@ Share it in the tailnet, without Funnel:
 sudo tailscale serve --bg --set-path /training.json http://127.0.0.1:8791
 ```
 
-Nothing runs in between: systemd listens on `127.0.0.1:8791` and starts the script for each request. If Intervals.icu does not answer within 7 seconds, you get the last good data.
+`/training.json` is only the address the widget asks for, not a shared file. Nothing runs in between: systemd listens on `127.0.0.1:8791` and starts the script for each request. If Intervals.icu does not answer within 7 seconds, you get the last good data.
 
 Check that everything is running:
 
@@ -136,6 +140,8 @@ python3 html/build.py --demo
 | Feather | easy day, filled from 40 TSS |
 
 The running limit is a rule of thumb, not medical advice.
+
+Garmin and the Garmin logo are trademarks of Garmin. This project is not affiliated with Garmin.
 
 ## License
 
