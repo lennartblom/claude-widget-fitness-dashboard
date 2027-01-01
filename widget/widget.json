@@ -1,12 +1,12 @@
 {
- "skill": "60bf71a4.0b75e398",
+ "skill": "97be1c24.55cf67c2",
  "harness": "1.1",
  "name": "Training Check",
- "prompt": "iPhone widget for endurance training with high information density: one row per week with daily session icons, TSS columns, zone bar with an 80% mark, easy %, running distance and TSS. Shows the next rest week (3:1, 2:1 or off), running distance over a rolling 7 days against a limit, and fitness, fatigue and form. Strength is shown but not counted. Data comes from a Raspberry Pi in the tailnet.",
+ "prompt": "iPhone widget for endurance training with high information density: one row per week with daily session icons, TSS columns, zone bar with an 80% mark, easy %, running distance and TSS. Shows the next rest week (3:1, 2:1 or off), running distance over a rolling 7 days against a limit, and fitness, fatigue and form. Strength is shown but not counted. A second page, Sessions, shows the last three endurance sessions: route outline with the hard parts thicker, intensity over time with heart rate, elevation, distance, time and TSS. A small button switches the page in medium and large, extra large shows the check on top and the sessions as short rows below, and its page Sessions shows all three sessions with route and intensity bars over small 8-week curves, and in small and on the Lock Screen the page is chosen in Edit Widget. Lock Screen: kind, distance and time only, never the route. Data comes from a Raspberry Pi in the tailnet.",
  "look": {
   "level": 3,
   "style": "White log",
-  "idea": "Each training week as a row, rest and target",
+  "idea": "Training weeks as rows, last sessions one tap away",
   "hero": "TSS this week over the training log",
   "archetype": "chart",
   "palette": "white, ink, one blue; amber for hard zones",
@@ -23,6 +23,11 @@
    "kind": "poll",
    "origin": "inferred",
    "minutes": 30
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
   }
  ]
 }

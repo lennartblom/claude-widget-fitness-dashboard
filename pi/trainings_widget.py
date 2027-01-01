@@ -137,14 +137,18 @@ def summarize(raw, now):
         rest = k >= CYCLE
         k = 0 if rest else k + 1
         plan.append({"kw": (monday + dt.timedelta(weeks=i)).isocalendar()[1], "load": round(base * (.65 if rest else .97 + .05 * k)), "rest": rest})
-    recent = [zones(a) for a in acts if (today - a["day"]).days < WINDOW_DAYS]
-    z = [sum(x[i] for x in recent) for i in range(5)]
-    total = sum(z)
+    recent = [a for a in acts if (today - a["day"]).days < WINDOW_DAYS]
+    z = [sum(zones(a)[i] for a in recent) for i in range(5)]
+    total, per_week = sum(z), WINDOW_DAYS / 7
     return {"updated": int(now.timestamp() * 1000), "week": cur, "weeks": done[-11:], "plan": plan,
             "streak": streak, "cycle": CYCLE, "form": form(acts, today), "run": running(acts, today),
             "zones": {"days": WINDOW_DAYS, "minutes": [round(m) for m in z], "easy": round(100 * (z[0] + z[1]) / total) if total else None,
+                      # Schnitt pro Woche für die 28-Tage-Zeile: Load, Lauf-km, Minuten gesamt und davon Z1–Z2
+                      "load": round(sum(a.get("icu_training_load") or 0 for a in recent) / per_week),
+                      "km": round(sum(km(a) for a in recent) / per_week, 1),
+                      "time": [round(sum(sum(zones(a)) or minutes(a) for a in recent) / per_week), round((z[0] + z[1]) / per_week)],
                       # Minuten pro Woche, die von Z3+ nach Z1–Z2 wandern müssten, um 80/20 zu erreichen
-                      "shift": max(0, round((.8 * total - z[0] - z[1]) / (WINDOW_DAYS / 7)))}}
+                      "shift": max(0, round((.8 * total - z[0] - z[1]) / per_week))}}
 
 
 def refresh():

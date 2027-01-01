@@ -114,6 +114,10 @@ systemctl --user status trainings-widget.socket --no-pager; curl -s http://127.0
 
 `widget/widget.js` is the whole widget, and `widget/widget.json` holds its name and the allowed hosts. Replace the placeholder `raspberry.your-tailnet.ts.net` in both files with the address of your own Pi.
 
+**Two pages:** the widget opens with the check. The round button at the top right switches to *Sessions*, the last three endurance sessions with route outline, intensity, heart rate and elevation. In extra large, the check also shows them as short rows, and *Sessions* shows all three with route and intensity bars. In small and on the Lock Screen there is no button: choose the page under "Edit Widget", "Starting view".
+
+The Sessions page reads a second address on the Pi, `/sessions.json`. The script for it is not part of this repo. Without it, the check works as before and the Sessions page says "No data yet".
+
 It is a Claude widget, not an app project of its own: changes are uploaded in Claude. A change made only in this repo does not reach the iPhone. Checking the widget creates preview images and `replies.json` (a real response from the Pi) in `widget/`, and `.gitignore` keeps them out of the repo. Tailscale must be turned on on the iPhone.
 
 ## HTML page
@@ -133,6 +137,7 @@ python3 html/build.py --demo
 | Tempo | from 25 min in Z3 or above and at least 25% of the time |
 | Easy % | share of Z1–Z2 in the week, commutes included. Green from 80, yellow from 70, otherwise red |
 | Total, Base | all endurance hours of the week, and those in Z1–Z2 below, with commutes, without strength. Rounded to quarter hours, from 10 h to full hours |
+| 28 days, per week | last row of the table: zones and easy % of the last 28 days up to today. Hours, km and TSS are weekly averages. Same rules: with commutes, without strength |
 | Rest week | TSS at most 78% of the average of the last 3 load weeks, or at most 60% right after a rest week |
 | Rest button | 3:1, 2:1 or off. The rest target is 65% of the load weeks |
 | Running limit | 7-day distance against 1.3 times the weekly average of the 4 weeks before |
